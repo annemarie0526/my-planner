@@ -2,12 +2,12 @@ import SwiftUI
 import WebKit
 
 /// Shows the planner page (index.html) and passes its messages to the store.
+@MainActor
 struct PlannerWebView {
     let store: PlannerStore
 
     func makeCoordinator() -> Coordinator { Coordinator(store: store) }
 
-    @MainActor
     private func makePage(_ coordinator: Coordinator) -> WKWebView {
         let settings = WKWebViewConfiguration()
         settings.userContentController.addScriptMessageHandler(coordinator, contentWorld: .page, name: "planner")
@@ -33,7 +33,6 @@ struct PlannerWebView {
         page.loadFileURL(file, allowingReadAccessTo: file.deletingLastPathComponent())
     }
 
-    @MainActor
     final class Coordinator: NSObject, WKScriptMessageHandlerWithReply, WKNavigationDelegate, WKUIDelegate {
         private let store: PlannerStore
 
