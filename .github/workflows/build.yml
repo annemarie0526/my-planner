@@ -1,0 +1,27 @@
+name: Build
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Mac app and tests, action: test, destination: 'platform=macOS' }
+          - { name: iPhone and iPad app, action: build, destination: 'generic/platform=iOS Simulator' }
+    name: ${{ matrix.name }}
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          if ! xcodebuild ${{ matrix.action }} -project MyPlanner.xcodeproj -scheme MyPlanner -destination '${{ matrix.destination }}' CODE_SIGNING_ALLOWED=NO > log.txt 2>&1; then
+            tail -40 log.txt
+            grep -E "error:|failed" log.txt | sort -u | head -9 | sed 's/^/::error::/'
+            exit 1
+          fi
+          grep -E "warning:|Executed|SUCCEEDED" log.txt | sort -u
