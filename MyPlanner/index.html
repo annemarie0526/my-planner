@@ -246,6 +246,10 @@ main{margin-left:240px;padding:40px clamp(16px,4vw,48px) 96px}
 .goal:has(.boss) header{flex:none}.goal .boss{margin:0}#loot .row,#prizes .row,#achs .row{padding:8px 0}.box{width:40px;height:40px;flex:none}.row.lt>div{flex:1}.locked{color:var(--soft)}
 @media(max-width:680px){.sys{grid-template-columns:minmax(0,1fr)}.path{gap:4px}.path>span{height:32px}}
 @media(prefers-reduced-transparency:reduce){.stats,aside,.head .quiet,.head .icon,.top .icon{background:#13262f;-webkit-backdrop-filter:none;backdrop-filter:none}}
+.quest{margin-bottom:16px}.quest .full{grid-column:1/-1}.quest .row{padding:8px 0}.quest .row{flex-wrap:wrap}.quest .row .bar{flex:1 1 100%;height:8px;margin:0}.quest .lt{gap:16px;flex-wrap:nowrap}#loot .lt{gap:16px}.quest .lairs .mon{width:64px;height:64px}.quest .of{color:var(--soft);font-size:var(--t1);flex:none}.today .quest{margin:0}.goal>.boss{margin:0}.book>.boss{margin:0 0 16px}
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:16px 24px;margin-top:24px}.skills small{font-size:inherit}.skills a{color:var(--soft);text-decoration:none;font-size:var(--t1);padding:8px 0;border-radius:8px}.skills a>span{display:flex;justify-content:space-between;gap:16px}.skills b{color:var(--ink);font-size:var(--t2);font-weight:600}.skills .bar{margin:8px 0}
+.trek{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px 32px;align-items:center}.trek svg{width:100%;display:block;border-radius:16px}.trek p{margin:8px 0}.trek .xp,#road .xp,.quest .xp{color:var(--soft);font-size:var(--t1)}.trek .btns{margin-top:16px}.trek .big{font:500 var(--t4)/1.1 var(--serif)}.trek .big small{font:400 var(--t2) Figtree,sans-serif;color:var(--soft)}.quest .row small{color:var(--soft);font-weight:400}#road .log p{display:flex;justify-content:space-between;gap:16px;margin:0;padding:8px 0}#road .log p b{font-weight:600;text-align:end}#road details{margin-top:16px}
+@media(max-width:860px){.trek{grid-template-columns:minmax(0,1fr)}}
 /* ---- inside the app: the picture runs under the status bar, the words stay clear of it ---- */
 :root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
 main{padding-top:calc(40px + var(--st));padding-bottom:calc(96px + var(--sb));padding-right:calc(clamp(16px,4vw,48px) + var(--sr))}
@@ -298,6 +302,7 @@ aside{padding-top:calc(32px + var(--st));padding-bottom:calc(32px + var(--sb));p
   <div class="today">
    <div class="card" id="todocard"><h2>To do</h2><form class="add" id="addtodo"><input id="todonew" aria-label="New to-do" placeholder="Add something to do" maxlength="300" autocomplete="off"><button class="main">Add</button></form><ul id="todos"></ul><button class="quiet" id="cleardone" hidden>Clear ticked</button></div>
    <div class="card"><h2>Habits</h2><ul id="habits"></ul><button class="quiet" data-form="habit" id="addhabit" hidden>Add a habit</button></div>
+   <div class="card wide sys quest" id="q-today"></div>
    <div class="card wide" id="foodcard" hidden><h2>Food today</h2><p class="soon" id="tsoon"></p><ul id="tmeals"></ul></div>
    <div class="card wide"><h2 id="moodq">How do you feel today?</h2><div class="moods" id="moods"></div></div>
    <div class="card wide"><h2><label for="journal">Journal</label></h2><textarea id="journal" placeholder="A few lines about the day" maxlength="20000"></textarea></div>
@@ -306,7 +311,10 @@ aside{padding-top:calc(32px + var(--st));padding-bottom:calc(32px + var(--sb));p
  <section id="p-goals" hidden>
   <h1>Goals</h1>
   <div class="stats"><div><b id="total">0%</b><span id="totalnote"></span></div></div>
+  <div class="card sys quest" id="q-goals"></div>
   <div class="goals" id="goals"></div>
+  <div class="sec"><h2>My crawler</h2></div>
+  <div class="card" id="crawler"></div>
  </section>
  <section id="p-calendar" hidden>
   <div class="head"><h1 id="mname"></h1><div class="days"><button class="icon" id="mprev" aria-label="Previous month"><svg class="i"><path d="M12 4l-6 6 6 6"/></svg></button><button class="icon" id="mnext" aria-label="Next month"><svg class="i"><path d="M8 4l6 6-6 6"/></svg></button></div></div>
@@ -329,6 +337,8 @@ aside{padding-top:calc(32px + var(--st));padding-bottom:calc(32px + var(--sb));p
   <div class="goals" id="feats"></div>
   <div class="sec"><h2>The descent</h2><button class="quiet" id="addweigh" data-form="weigh">Log a weigh-in</button></div>
   <div class="card" id="descent"></div>
+  <div class="sec"><h2>The road to Mordor</h2></div>
+  <div class="card" id="road"></div>
   <div class="sec"><h2>Loot</h2><button class="quiet" id="addprize" data-form="prize">Add a prize</button></div>
   <div class="duo"><div class="card" id="loot"></div><div class="card" id="prizes"></div></div>
   <div class="card" id="achs" style="margin-top:16px"></div>
@@ -338,6 +348,7 @@ aside{padding-top:calc(32px + var(--st));padding-bottom:calc(32px + var(--sb));p
  <section id="p-reading" hidden>
   <div class="head"><h1>Reading</h1><div class="btns"><button class="main" id="logread" data-form="read">Log reading</button><button class="quiet" id="addbook" data-form="book">Add a book</button></div></div>
   <div class="stats" id="stats"></div>
+  <div class="card sys quest" id="q-reading"></div>
   <div class="duo"><div class="card"><h2>Books</h2><div id="books"></div></div><div class="card"><h2>Genres this year</h2><div class="gen" id="genres"></div></div></div>
   <div class="sec"><div><h2>To be read</h2><p id="tbrsum" style="color:var(--soft)"></p></div><button class="quiet" id="addtbr">Add to TBR</button></div>
   <div class="card"><ul class="tbr" id="tbr"></ul></div>
@@ -347,6 +358,7 @@ aside{padding-top:calc(32px + var(--st));padding-bottom:calc(32px + var(--sb));p
 <section id="p-finance" hidden>
   <h1>Finance</h1>
   <div class="stats" id="fstats"></div>
+  <div class="card sys quest" id="q-finance"></div>
   <div class="sec"><h2>Savings</h2><button class="quiet" id="addpot" data-form="pot">Add savings</button></div>
   <div class="goals" id="pots"></div>
   <div class="sec"><h2>Debt payoff</h2><button class="quiet" id="adddebt" data-form="debt">Add a debt</button></div>
@@ -362,6 +374,7 @@ aside{padding-top:calc(32px + var(--st));padding-bottom:calc(32px + var(--sb));p
   <p class="note soon" id="nsoon" hidden></p>
   <div class="card" style="margin-bottom:16px"><div class="bhead" style="padding:0 0 4px"><div><h2>Trackers</h2><p id="tday"></p></div><div class="days"><button class="icon" id="tprev" aria-label="Previous day of trackers"><svg class="i"><path d="M12 4l-6 6 6 6"/></svg></button><button class="icon" id="tnext" aria-label="Next day of trackers"><svg class="i"><path d="M8 4l6 6-6 6"/></svg></button></div></div>
    <div id="tracks"></div><button class="quiet" id="tedit" data-form="track">Change amounts</button></div>
+  <div class="card sys quest" id="q-nutrition"></div>
   <div class="card"><div class="bhead" style="padding:0 0 8px"><div><h2>Meal plan</h2><p id="nrange"></p></div><div class="days"><button class="icon" id="nprev" aria-label="Earlier meals"><svg class="i"><path d="M12 4l-6 6 6 6"/></svg></button><button class="icon" id="nnext" aria-label="Later meals"><svg class="i"><path d="M8 4l6 6-6 6"/></svg></button></div></div>
    <div id="mstat" role="status"></div><div id="meals"></div><div id="easy"></div><p class="fine">Carbs are rough estimates. Check labels, and don't use them to work out medicine.</p></div>
   <div class="duo" style="margin-top:16px">
@@ -375,6 +388,7 @@ aside{padding-top:calc(32px + var(--st));padding-bottom:calc(32px + var(--sb));p
   <div class="head"><div><h1>Schedule</h1><p id="sdate"></p></div>
    <div class="days"><button class="quiet round" id="sback" hidden>Back to today</button><button class="icon" id="sprev" aria-label="Previous day"><svg class="i"><path d="M12 4l-6 6 6 6"/></svg></button><button class="icon" id="snext" aria-label="Next day"><svg class="i"><path d="M8 4l6 6-6 6"/></svg></button></div></div>
   <div class="stats" id="k-schedule"></div>
+  <div class="card sys quest" id="q-schedule"></div>
   <div class="btns" id="sacts"><button class="main" id="plan"></button><button class="quiet" id="slept">I overslept</button><button class="quiet" id="hours" data-form="hours">Day hours</button></div>
   <div class="sgrid"><div class="card"><div id="allday"></div><ul class="line" id="line"></ul></div>
    <div><div class="card"><h2>Still to place</h2><form class="add" id="addtodo2"><input id="todonew2" aria-label="New to-do" placeholder="Add something to do" maxlength="300" autocomplete="off"><button class="main">Add</button></form><ul id="left"></ul></div>
@@ -411,7 +425,9 @@ aside{padding-top:calc(32px + var(--st));padding-bottom:calc(32px + var(--sb));p
   /* called by the app when another device, or another window, changed something */
   window.plannerChanged=text=>{const docs=JSON.parse(text);for(const c in docs){all[c]=docs[c];tell(c)}};
   const place=cloud=>{const e=document.getElementById('where');if(e)e.textContent=cloud?'Saved in iCloud Drive':'Saved on this device only. Sign in to iCloud to share it with your other devices.'};
-  const started=app?post({op:'start'}).then(r=>{all=r.docs;place(r.cloud)}):null;
+  /* miles walked each day, from Apple Health, on an iPhone or iPad */
+  if(app)window.plannerApp={health:false,miles:async from=>(await post({op:'miles',from})).miles||{}};
+  const started=app?post({op:'start'}).then(r=>{all=r.docs;place(r.cloud);window.plannerApp.health=!!r.health}):null;
   const save=async(path,data,replace)=>{const[c,id]=path.split('/'),r=await post({op:'write',collection:c,id,data,replace});(all[c]??={})[id]=r.doc;tell(c)};
   const db={
     doc:path=>{const[c,id]=path.split('/');return{
@@ -503,7 +519,7 @@ function apply(col){
   S[col]=n; render();
 }
 const say=t=>{$('note').textContent=t;$('note').hidden=!t};
-function unlock(){ready=true;say('');$('main').inert=false;$('me').disabled=false;render();restore()}
+function unlock(){ready=true;say('');$('main').inert=false;$('me').disabled=false;render();restore();pullMiles()}
 async function start(){
   $('main').inert=true;$('me').disabled=true;
   const fresh=new Set(), slow=setTimeout(()=>{ if(!ready)COLS.every(c=>snaps[c])?unlock():say("Still trying to reach your saved planner. Check your connection. It will open by itself.")},10000);
@@ -527,7 +543,7 @@ function render(){
   for(const n of PAGES)$('p-'+n).hidden=n!==pg;
   document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+pg?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   drawBadge(); drawLead(pg);
-  ({today:drawToday,schedule:drawSched,finance:drawFin,nutrition:drawFood,goals:drawGoals,exercise:drawEx,reading:drawRead,calendar:drawCal,year:drawYear})[pg](me);
+  ({today:drawToday,schedule:drawSched,finance:drawFin,nutrition:drawFood,goals:drawGoals,exercise:drawEx,reading:drawRead,calendar:drawCal,year:drawYear})[pg](me); if(AREAS[pg])drawQuest(pg); if(pg==='goals')drawCrawler();
 }
 /* the one figure that matters most on a page, then what supports it */
 function nextUp(){const n=nowMin();return[...eventsOf(today).timed.map(x=>({s:x.s,t:x.t})),...blocks(today).filter(b=>!S.todos[b.id].done).map(b=>({s:b.s,t:S.todos[b.id].text}))].filter(x=>x.s>=n).sort((a,b)=>a.s-b.s)[0]}
@@ -576,7 +592,7 @@ const byDate=(a,b)=>(a.date||'').localeCompare(b.date||'')||(a.order||0)-(b.orde
 const plural=(n,w)=>n.toLocaleString('en-US',{maximumFractionDigits:2})+' '+w+(n===1?'':'s');
 const bestOf=x=>Math.max(+x.best||0,...list('tries').filter(t=>t.feat===x.id).map(t=>+t.result||0));
 function drawEx(){
-  ro.disconnect(); drawCrawl();
+  ro.disconnect(); drawCrawl(); drawRoad();
   html($('feats'),list('feats').map(x=>{const b=bestOf(x),p=x.target>0?Math.min(1,b/x.target):0,tr=list('tries').filter(t=>t.feat===x.id).sort(byDate).reverse(),o=opened.has(x.id);
     return`<article class="card goal"><header><h2>${E(x.title)}</h2>${pen('feat',x.id,x.title)}</header>${bossRow(x,p,'Health left: '+amt(x,Math.max(0,+(x.target-b).toFixed(3))))}<div class="bar hp" role="progressbar" aria-label="Boss health for ${E(x.title)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.ceil(100-p*100)}"><i style="width:${100-p*100}%"></i></div><p>Personal best<br><b>${E(amt(x,b))}</b> of ${E(amt(x,x.target))}</p><div class="btns"><button class="main" id="tr-${E(x.id)}" data-form="try" data-parent="${E(x.id)}">Log a try</button>${tr.length?`<button class="quiet" id="o-${E(x.id)}" data-toggle="${E(x.id)}" aria-expanded="${o}">${tr.length===1?'1 try':tr.length+' tries'}</button>`:''}</div>${o&&tr.length?`<div class="log">${tr.map(t=>`<button id="l-${E(t.id)}" data-form="try" data-id="${E(t.id)}"><span>${short(t.date)}</span><b>${E(amt(x,t.result))}</b></button>`).join('')}</div>`:''}</article>`}).join('')||'<p class="note">No exercise goals yet.</p>');
   const m=list('machines'); if(!S.machines[mach])mach=m[0]?.id;
@@ -586,6 +602,42 @@ function drawEx(){
   html($('lift'),`<div class="now2"><div><div class="big">${l?`${l.weight} <small>lbs</small> × ${l.reps} <small>${l.reps===1?'rep':'reps'}${l.sets?`, ${l.sets} ${l.sets===1?'set':'sets'}`:''}</small>`:E(x.name)}</div><span>${l?'Current, from '+short(l.date):'No visits logged yet'}</span></div><div class="btns"><button class="main" id="loglift" data-form="lift" data-parent="${E(mach)}">Log a visit</button>${pen('machine',mach,x.name)}</div></div>`+(l?`<div class="lift"><div><div class="plot" data-k="weight"><h3>Weight (lbs)</h3><svg role="img" aria-label="Weight at each visit"></svg></div><div class="plot" data-k="reps"><h3>Reps</h3><svg role="img" aria-label="Reps at each visit"></svg></div></div><div><p class="sub">Visits</p><div class="log">${[...v].reverse().map(t=>`<button id="l-${E(t.id)}" data-form="lift" data-id="${E(t.id)}"><span>${short(t.date)}</span><b>${t.weight} lbs × ${t.reps}${t.sets?` × ${t.sets} sets`:''}</b></button>`).join('')}</div></div></div>`:''));
   if(l){document.querySelectorAll('#lift .plot').forEach(p=>{plot(p,v.slice(-30));ro.observe(p)})}
 }
+/* ---- the road to Mordor: miles live with each day; "about" marks stops whose mile is an estimate ---- */
+const ROAD=[[0,'Bag End'],[70,'Bucklebury Ferry','The ferry holds. Something on the far bank sniffs the air and is too late.','b',1],[100,'Tom Bombadil\'s house','Yellow boots, loud singing, clean beds. You ask no questions.','b',1],[135,'Bree','A room, a fire, and a stranger in the corner who walks even more than you do.','b',1],[240,'Weathertop','A fine view and a very bad night.','s',1],[458,'Rivendell','You could stay here forever. You volunteer for the worst errand in history instead.','g'],[797,'The doors of Moria','The password was on the door the whole time.','s'],[920,'Lothlórien','The trees are gold and your feet are not. Rest a while.','g'],[1309,'The Falls of Rauros','The company breaks here. You keep walking.','g'],[1421,'The Dead Marshes','Do not follow the lights. Do follow the pedometer.','s'],[1480,'The Black Gate','Closed. Of course it is closed. There is another way, with stairs.','s',1],[1601,'Shelob\'s lair','Eight legs, and you still out-walked her.','g'],[1779,'Mount Doom','It is done. The Ring is gone, and so are your shoes.','g']];
+const START='2027-01-01', END=1779, walkDays=()=>Object.keys(S.days).filter(d=>d>=START&&d<=today&&S.days[d].miles>0).sort(), mi=n=>(+n).toLocaleString('en-US',{maximumFractionDigits:1});
+function road(){const d=walkDays(),at={};let t=0;for(const x of d){t+=+S.days[x].miles;for(const s of ROAD)if(s[0]&&t>=s[0]-1e-6)at[s[0]]??=x}return{d,total:+t.toFixed(2),at,next:ROAD.find(s=>s[0]&&!at[s[0]]),last:ROAD.filter(s=>!s[0]||at[s[0]]).at(-1)}}
+const app=()=>window.plannerApp;
+function drawRoad(){
+  const r=road(),t=Math.min(END,r.total),X=m=>28+544*m/END,Y=x=>132+9*Math.sin(x/44),pt=(a,b)=>{let s='';for(let x=a;x<b;x+=6)s+=(s?'L':'M')+x.toFixed(1)+' '+Y(x).toFixed(1);return s+(s?'L':'M')+b.toFixed(1)+' '+Y(b).toFixed(1)},hx=X(t),rec=r.d.slice(-14),pace=rec.length>=3?rec.reduce((s,d)=>s+ +S.days[d].miles,0)/(gap(rec[0],rec.at(-1))+1):0,to=r.next?r.next[0]-t:0,n=pace?Math.ceil(to/pace):0;
+  const on=S.settings.ring?.health,src=app()?(app().health?(on?'<button class="quiet" id="pull">Refresh from Apple Health</button>':'<button class="quiet" id="pull">Use Apple Health</button>'):''):'';
+  html($('road'),`<div class="trek"><svg viewBox="0 0 600 180" role="img" aria-label="${mi(t)} of 1,779 miles walked from Bag End to Mount Doom"><defs><linearGradient id="dusk"><stop stop-color="#2f6a70"/><stop offset=".55" stop-color="#3a4470"/><stop offset="1" stop-color="#4a2436"/></linearGradient><radialGradient id="fire"><stop stop-color="#ffb38f" stop-opacity=".85"/><stop offset="1" stop-color="#ff6a4a" stop-opacity="0"/></radialGradient></defs>
+<path fill="url(#dusk)" d="M0 0H600V180H0z"/><circle cx="560" cy="48" r="64" fill="url(#fire)"/><path fill="#1f2b4c" d="M150 120L196 62 222 88 262 40 300 92 332 66 384 122z"/><path fill="#e3eef1" opacity=".6" d="M262 40l12 17-8-2-6 6-8-4zM196 62l9 10-8-1-8 5z"/><path fill="#2b1a2c" d="M462 124L536 52H584L600 74V124z"/><path fill="#ff9f6a" d="M536 52h48l-10 7-7-4-8 8-7-7-8 3z"/>
+<path fill="#2c5a4c" d="M0 108Q52 74 104 104T210 116Q320 104 420 122L600 118V180H0z"/><path fill="#173039" d="M0 150Q150 138 300 150T600 148V180H0z"/><path fill="#3c7a5f" d="M10 110q20-26 40 0z"/><circle cx="30" cy="104" r="5" fill="#f2d479"/>
+<path d="${pt(28,572)}" fill="none" stroke="#e3eef1" stroke-opacity=".55" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/><path d="${pt(28,Math.max(28.1,hx))}" fill="none" stroke="#8bced3" stroke-width="5" stroke-linecap="round"/>
+${ROAD.slice(1).map(s=>`<circle cx="${X(s[0])}" cy="${Y(X(s[0]))}" r="5" fill="${r.at[s[0]]?'#8bced3':'#152b35'}" stroke="#e3eef1" stroke-width="2"/>`).join('')}<circle cx="${hx}" cy="${Y(hx)}" r="10" fill="none" stroke="#f2d479" stroke-width="4"/></svg>
+<div><div class="big">${mi(t)} <small>of 1,779 miles</small></div><p>${r.next?`${mi(to)} miles to <b>${r.next[4]?'about where you reach ':''}${E(r.next[1])}</b>${n&&n<400?`, about ${plural(n,'day')} at your pace`:''}.`:'<b>The Ring is destroyed.</b> You may now be carried home by eagles.'}</p><p class="xp">${r.last[0]?E(r.last[1])+', reached '+short(r.at[r.last[0]])+'. '+E(r.last[2]):r.d.length?'You left Bag End on '+short(r.d[0])+', with a ring in your pocket.':'You are at your own front door, with a ring in your pocket.'}</p>
+<div class="btns"><button class="${on?'quiet':'main'}" id="addwalk" data-form="walk">Add miles</button>${src}<button class="quiet" id="o-road" data-toggle="road" aria-expanded="${opened.has('road')}">${opened.has('road')?'Show less':'All the stops'}</button></div></div></div>
+${opened.has('road')?`<div class="duo" style="margin-top:16px"><div><p class="sub">Stops</p><div class="log">${ROAD.slice(1).map(s=>`<p><span>${E(s[1])}</span><b>${r.at[s[0]]?'Reached '+short(r.at[s[0]]):(s[4]?'about ':'')+'mile '+s[0].toLocaleString('en-US')}</b></p>`).join('')}</div></div><div><p class="sub">Days walked</p>${r.d.length?`<div class="log">${[...r.d].reverse().map(d=>`<button id="wk-${d}" data-walk="${d}"><span>${short(d)}</span><b>${mi(S.days[d].miles)} miles</b></button>`).join('')}</div>`:'<p class="empty">None yet.</p>'}</div></div>`:''}
+${app()?(app().health?'':'<p class="xp" style="margin-top:16px">This device has no Apple Health. Your miles arrive here from your iPhone through iCloud.</p>'):`<details id="getmiles"><summary>Get my miles from Apple Health</summary><ol><li>Copy this request.<textarea id="milesask" readonly rows="4" aria-label="Request for miles to send to Claude" style="margin:8px 0">${E(milesAsk(r))}</textarea><button class="quiet" id="copymiles">Copy request</button></li><li>Send it in a regular chat in the Claude app on your iPhone, and allow Apple Health if it asks.</li><li>Copy the answer, then <button class="tiny" data-form="milespaste">Paste my miles</button></li></ol></details>`}`);
+}
+const milesAsk=r=>`Please read my walking and running distance from Apple Health for each day from ${r.d.at(-1)||START} to today. Reply with only one line for each day, like this: 2027-01-31, 3.4\nUse the date as YYYY-MM-DD and the distance in miles. If you can't read my health data, say so and don't guess.`;
+function importMiles(t){
+  const old={},got={}; for(const l of t.split('\n')){const m=l.match(/(\d{4}-\d\d-\d\d)[^\d]+(\d+(?:\.\d+)?)\s*(km)?/i);if(m&&m[1]>=START&&m[1]<=today&&+m[2]<200&&!isNaN(day(m[1])))got[m[1]]=+(m[2]*(m[3]?.621371:1)).toFixed(2)}
+  const k=Object.keys(got); if(!k.length){$('f-lines').setCustomValidity('No days found. Each line needs a date and a number, like 2027-01-31, 3.4');return $('f-lines').reportValidity()}
+  $('dlg').close(); const b=crawl(); for(const d of k){old[d]=S.days[d]?.miles??0;put('days',d,{miles:got[d]})}
+  toast(plural(k.length,'day')+' of miles added. '+gains(b),()=>k.forEach(d=>put('days',d,{miles:old[d]})));
+}
+/* in the iPhone and iPad app: read Apple Health by itself, each time the app is opened */
+let pulling=false;
+async function pullMiles(tap){
+  if(!app()?.health||pulling||!ready||!tap&&!S.settings.ring?.health)return; pulling=true;
+  try{const m=await app().miles(START),b=crawl();let n=0; if(tap&&!S.settings.ring?.health)put('settings','ring',{health:true});
+    for(const d in m)if(d>=START&&d<=today&&m[d]-(S.days[d]?.miles||0)>=.05){put('days',d,{miles:+m[d].toFixed(2)});n++}
+    const g=gains(b); if(tap)toast(n?plural(n,'day')+' updated. '+g:Object.keys(m).length?'Your miles are up to date.':'Apple Health shared no miles. If you expected some, check Settings > Privacy & Security > Health > My Planner.');else if(g)toast(g);
+  }catch(e){if(tap)toast('Apple Health could not be read. Try again in a moment.')}finally{pulling=false}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pullMiles()});
+
 /* ---- the crawl: level, bosses, achievements and loot are all worked out from what is logged ---- */
 const MONS=[
  ['M14 82C6 54 18 22 48 22S90 54 82 82Q74 74 66 82T48 82 31 82 14 82Z','#8bced3',[[36,48,8],[60,48,8]],'M34 64q14 10 28 0-14 4-28 0z'],
@@ -623,7 +675,7 @@ function crawl(){
   }
   const ds=descent(),wk=new Set(ds.w.map(x=>shift(x.date,-day(x.date).getDay()))); xp+=wk.size*20;
   if(ds.g)for(const l of ds.lairs)add('deep-'+l.n,l.on,'Boss down: '+l.name,'Square '+l.n+' cleared. The dungeon has filed a complaint.',l.n===ds.T?'g':'s');
-  for(const g of list('goals'))if(g.id!==ds.g?.id&&g.target>0)add('goal-'+g.id,g.value>=g.target?'done':undefined,'Boss down: '+foe(g).name,g.title+'. An entire year of plotting, and it paid off.','g');
+  const rd=road(); for(const s of ROAD)if(s[0])add('ring-'+s[0],rd.at[s[0]],'You Reached '+s[1],s[2],s[3]);
   let three,back; const per={}; days.forEach((d,i)=>{const k=shift(d,-day(d).getDay());per[k]=(per[k]||0)+1;if(per[k]===3)three??=d;if(i&&(day(d)-day(days[i-1]))/864e5>=7.5)back??=d});
   add('day1',nth(1),'You Came Down Here on Purpose','You exercised once, and nobody made you. We checked.','b');
   add('back',back,'You Again','You were gone a week and came back anyway. Coming back is the hard part, so this counts double in our hearts and once in our spreadsheet.','s');
@@ -636,7 +688,7 @@ function crawl(){
   for(const[n,tier]of[[5,'s'],[10,'g'],[20,'g']])add('lvl'+n,level>=n?'done':undefined,'Level '+n,'Still alive at level '+n+'. The odds were not in favor of that.',tier);
   return{days,xp,level,into,need,all:A,got:A.filter(a=>a.d).sort((a,b)=>a.d==='done'?1:b.d==='done'?-1:a.d<b.d?1:a.d>b.d?-1:0),ds};
 }
-const HOW={back:'Come back after a week or more away',week3:'Exercise on 3 days in one week',day1:'Exercise once',best1:'Beat one of your personal bests',gear1:'Log a visit to any gym equipment',weigh1:'Log a weigh-in',days10:'Exercise on 10 days',days25:'Exercise on 25 days',days50:'Exercise on 50 days',days100:'Exercise on 100 days',lvl5:'Reach level 5',lvl10:'Reach level 10',lvl20:'Reach level 20'};
+const HOW={back:'Come back after a week or more away',week3:'Exercise on 3 days in one week',day1:'Exercise once',best1:'Beat one of your personal bests',gear1:'Log a visit to any gym equipment',weigh1:'Log a weigh-in',days10:'Exercise on 10 days',days25:'Exercise on 25 days',days50:'Exercise on 50 days',days100:'Exercise on 100 days',lvl5:'Reach level 5',lvl10:'Reach level 10',lvl20:'Reach level 20',...Object.fromEntries(ROAD.slice(1).map(s=>['ring-'+s[0],'Walk to '+(s[4]?'about ':'')+'mile '+s[0].toLocaleString('en-US')]))};
 const boxPic=t=>`<svg class="box" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 18h32v18H4z" fill="${TIER[t][1]}"/><path d="M4 16Q4 6 14 6h12q10 0 10 10z" fill="${TIER[t][1]}" opacity=".75"/><path d="M16 14h8v10h-8z" fill="#10242d"/></svg>`;
 const movedToday=()=>{const d=S.days[today]||{};return!!d.moved||exHabits().some(h=>d.habits?.[h])};
 function drawCrawl(){
@@ -647,15 +699,15 @@ function drawCrawl(){
 <div class="path" role="img" aria-label="${ds.lost} of ${ds.T} lbs cleared">${Array.from({length:Math.ceil(ds.T/ds.per)},(_,i)=>{const n=Math.min(ds.T,(i+1)*ds.per),won=ds.lost>=n,lair=ds.lairs.some(b=>b.n===n),next=w.length&&!won&&ds.lost>=n-ds.per;return`<span class="${[won&&'won',lair&&'lair',next&&'next'].filter(Boolean).join(' ')}">${n}</span>`}).join('')}</div>
 <div class="lairs">${ds.lairs.map(b=>`<div class="boss">${monster(b.i,!!b.on)}<div><b>${E(b.name)}</b><span>${b.on?'Beaten '+short(b.on):'Waits on square '+b.n}</span></div></div>`).join('')}</div><p style="margin-top:16px;color:var(--soft)">Each square is ${ds.per===1?'a pound':ds.per+' pounds'}. A cleared square stays cleared, even if the scale goes back up.</p>${fast?'<p class="note" style="margin-top:16px">You have been losing more than 2 lbs a week. That is worth telling your care team, especially if you take any regular medicine, because doses may need to change.</p>':''}${l?`<div class="plot" data-k="lbs" style="margin-top:16px"><h3>Weigh-ins (lbs)</h3><svg role="img" aria-label="Weight at each weigh-in"></svg></div><button class="quiet" id="o-weighs" data-toggle="weighs" aria-expanded="${o}">${plural(w.length,'weigh-in')}</button>${o?`<div class="log" style="margin-top:8px">${[...w].reverse().map(x=>`<button id="l-${E(x.id)}" data-form="weigh" data-id="${E(x.id)}"><span>${short(x.date)}</span><b>${x.lbs} lbs</b></button>`).join('')}</div>`:''}`:''}`);
   if(l&&ds.g){const p=document.querySelector('#descent .plot');plot(p,w.slice(-30));ro.observe(p)}
-  const shut=c.got.filter(a=>!S.loot[a.id]),won=list('loot').sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-  html($('loot'),`<h2>Boxes to open</h2>${shut.map(a=>`<div class="row lt">${boxPic(a.tier)}<div>${TIER[a.tier][0]}<small>${E(a.t)}</small></div><button class="tiny" id="bx-${E(a.id)}" data-loot="${E(a.id)}" aria-label="Open the ${TIER[a.tier][0].toLowerCase()} for ${E(a.t)}">Open</button></div>`).join('')||'<p class="empty">None right now. Every achievement drops one.</p>'}${won.length?`<p class="sub">Prizes won</p>${won.map(x=>`<div class="row"><label><input type="checkbox" id="lu-${E(x.id)}" data-used="${E(x.id)}" ${x.used?'checked':''}><span><span class="${x.used?'done':''}">${E(x.prize)}</span><small>${x.used?'Enjoyed':'Won '+short(x.date)}</small></span></label><button class="icon" data-unloot="${E(x.id)}" aria-label="Put ${E(x.prize)} back in its box">${X}</button></div>`).join('')}`:''}`);
+  const shut=allGot().filter(a=>!S.loot[a.id]),won=list('loot').sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  html($('loot'),`<h2>Boxes to open</h2>${(opened.has('boxes')?shut:shut.slice(0,5)).map(boxRow).join('')||'<p class="empty">None right now. Every achievement drops one.</p>'}${shut.length>5?`<button class="quiet" id="o-boxes" data-toggle="boxes" aria-expanded="${opened.has('boxes')}" style="margin:16px 0">${opened.has('boxes')?'Show fewer':'Show all '+shut.length}</button>`:''}${won.length?`<p class="sub">Prizes won</p>${won.map(x=>`<div class="row"><label><input type="checkbox" id="lu-${E(x.id)}" data-used="${E(x.id)}" ${x.used?'checked':''}><span><span class="${x.used?'done':''}">${E(x.prize)}</span><small>${x.used?'Enjoyed':'Won '+short(x.date)}</small></span></label><button class="icon" data-unloot="${E(x.id)}" aria-label="Put ${E(x.prize)} back in its box">${X}</button></div>`).join('')}`:''}`);
   const pz=list('prizes');
   html($('prizes'),`<h2>My prizes</h2>${pz.map(x=>`<div class="row"><div style="flex:1">${E(x.title)}<small>${x.tier?TIER[x.tier][0]:'Any box'}</small></div>${pen('prize',x.id,x.title)}</div>`).join('')||'<p class="empty">Add things you would really enjoy, like a long bath or a new book. Opening a box picks one for you.</p>'}`);
   const todo=c.all.filter(a=>!a.d&&HOW[a.id]),ao=opened.has('achs');
   html($('achs'),`<div class="now2" style="margin:0"><h2 style="margin:0">${plural(c.got.length,'achievement')}</h2><button class="quiet" id="o-achs" data-toggle="achs" aria-expanded="${ao}">${ao?'Hide':'See all'}</button></div>${ao?c.got.map(a=>`<div class="row"><div style="flex:1"><b>${E(a.t)}</b><small>${E(a.say)}</small></div></div>`).join('')+(todo.length?`<p class="sub">Still out there</p>${todo.map(a=>`<div class="row locked"><div style="flex:1">${E(a.t)}<small>${HOW[a.id]}</small></div></div>`).join('')}`:''):''}`);
 }
 function openBox(id){
-  const a=crawl().got.find(x=>x.id===id); if(!a||S.loot[id])return; const fit=list('prizes').filter(p=>!p.tier||p.tier===a.tier);
+  const a=allGot().find(x=>x.id===id); if(!a||S.loot[id])return; const fit=list('prizes').filter(p=>!p.tier||p.tier===a.tier);
   if(!fit.length){toast('Nothing to put in a '+TIER[a.tier][0].toLowerCase()+' yet. Add a prize first.');return open('prize',null,{tier:a.tier})}
   const p=fit[Math.floor(Math.random()*fit.length)]; put('loot',id,{prize:p.title,date:today,used:false,order:Date.now()}); toast('The box creaks open. You won: '+p.title);
 }
@@ -663,6 +715,126 @@ function moveToday(){
   const on=!movedToday(),before=crawl(),h=exHabits()[0],set=v=>put('days',today,{...(h?{habits:{[h]:v}}:{}),moved:!h&&v}); set(on); if(on)toast(gains(before)||'Logged.',()=>set(false));
 }
 function gains(b){const a=crawl(),n=a.got.find(x=>!b.got.some(y=>y.id===x.id)),x=a.xp-b.xp;return[x>0&&'+'+x+' XP.',a.level>b.level&&'Level '+a.level+'!',n&&'New achievement: '+n.t+'.'].filter(Boolean).join(' ')}
+/* ---- quests: every other area is a floor of the same dungeon, worked out from what is already logged ---- */
+const levelOf=xp=>{let level=1,into=xp,need=100;while(into>=need){into-=need;level++;need+=25}return{xp,level,into,need}};
+const byGot=(a,b)=>a.d==='done'?1:b.d==='done'?-1:a.d<b.d?1:a.d>b.d?-1:0, wkOf=d=>shift(d,-day(d).getDay()), uniq=a=>[...new Set(a.filter(Boolean))].sort();
+const bossBox=(name,i,p,left,won='Beaten')=>`<div class="boss">${monster(i,p>=1)}<div><b>${E(name)}</b><span>${E(p>=1?won:left)}</span></div></div>`;
+const VAULT=['Count Interest','The Minimum Payment','Lady Fine Print','Sir Swipes-a-Lot','The Balance Beast','Old Man Overdraft','The Autopay Ghoul'], STACK=['The Page Golem','The Dust Jacket','Chapter Thirteen','The Spine Cracker','The Dog-Eared Hound','The Bookmark Thief'];
+const debtBoss=(x,i)=>bossBox(VAULT[i%7],(i+4)%6,began(x)?1-owed(x)/began(x):1,usd(owed(x))+' of health left','Beaten. Paid in full'), bookBoss=(b,pg,i)=>b.pages>0?bossBox(STACK[i%6],(i+3)%6,Math.min(.999,pg/b.pages),pg>=b.pages?'One last blow: tap Finished it':plural(b.pages-pg,'page')+' of health left'):'';
+const backAfter=a=>a.find((d,i)=>i&&gap(a[i-1],d)>=8), threeIn=a=>{const n={};return a.find(d=>{const k=wkOf(d);n[k]=(n[k]||0)+1;return n[k]===3})};
+const AREAS={
+ today:{name:'Daily life',hi:['The first floor','Tick a habit or a to-do to begin.'],rule:'A ticked habit or to-do is 10 XP, a day with every habit 20 more, a journal entry 15 and a mood 5. Bad days cost nothing.',calc(add,cnt){
+  const hb=list('habits'),past=Object.keys(S.days).filter(d=>d<=today).sort(),ticks=[],full=[],did=[],jr=[],md=[];
+  for(const d of past){const x=S.days[d],n=hb.filter(h=>x.habits?.[h.id]).length;for(let i=0;i<n;i++)ticks.push(d);if(n&&n===hb.length)full.push(d);for(const k in x.did||{})if(x.did[k])did.push(d);if(x.journal?.trim())jr.push(d);if(x.mood)md.push(d)}
+  cnt('t-h1',ticks,1,'One Small Tick','You did the thing. Then you told a computer. Both count.','b','Tick any habit');
+  cnt('t-full1',full,1,'Clean Sweep','Every habit in one day. Somewhere, a rat salutes.','s','Tick every habit in one day');
+  cnt('t-full7',full,7,'Seven Clean Sweeps','Not in a row, and nobody said it had to be.','g','Tick every habit on 7 days');
+  cnt('t-h50',ticks,50,'Creature of Habit','Fifty ticks. Scientists would like to observe you from a safe distance.','s','Tick 50 habits');
+  cnt('t-h250',ticks,250,'The Habit Has You Now','Two hundred and fifty ticks. Resistance was brief.','g','Tick 250 habits');
+  cnt('t-d1',did,1,'Errand Slain','It was on the list. It is no longer on the list. This is how legends start.','b','Finish a to-do');
+  cnt('t-d25',did,25,'List Menace','Twenty-five to-dos gone. The rest are whispering about you.','s','Finish 25 to-dos');
+  cnt('t-d100',did,100,'Department of Done','One hundred to-dos. You have been offered a desk here. Decline it.','g','Finish 100 to-dos');
+  cnt('t-j1',jr,1,'Dear Dungeon','You wrote something down. We did not read it. We swear on the slime.','b','Write in your journal');
+  cnt('t-j20',jr,20,'Unauthorized Biography','Twenty entries. The film rights are still available.','s','Write in your journal on 20 days');
+  cnt('t-m30',md,30,'Weather Report','Thirty moods logged, good and rough. All of them were allowed in.','s','Log your mood on 30 days');
+  const seen=uniq([...ticks,...did,...jr,...md]);add('t-back',backAfter(seen),'The Door Was Open','You were away for a week and walked back in. Nothing was locked.','s','Come back after a week or more away');
+  const n=hb.filter(h=>S.days[today]?.habits?.[h.id]).length;
+  return{xp:ticks.length*10+full.length*20+did.length*10+jr.length*15+md.length*5,bosses:hb.length?[bossBox('The Daily Grind',5,n/hb.length,(hb.length-n)+' of '+hb.length+' hearts left today','Beaten for today')]:[]}}},
+ schedule:{name:'Time',hi:['The clockwork floor','Plan a day to begin.'],rule:'A planned day is 20 XP, a placed to-do you finish 15, and a day replanned after oversleeping 30.',calc(add,cnt){
+  const all=didIds(),pl=[],up=[],won=[];
+  for(const d of Object.keys(S.sched).filter(d=>d<=today).sort()){const b=parse(S.sched[d].json);if(b.length)pl.push(d);if(S.sched[d].up)up.push(d);for(const x of b)if(all.has(x.id)||S.todos[x.id]?.done)won.push(d)}
+  cnt('s-p1',pl,1,'A Plan, Allegedly','You put things in an order. Time is furious.','b','Plan a day');
+  cnt('s-up1',up,1,'Snooze Hydra, Outsmarted','You overslept, and then you saved the day anyway. That second part is the hard one.','s','Overslept? Replan the day');
+  cnt('s-w1',won,1,'Right Where You Left It','A to-do had a time, and then it was done. The clock has asked for a raise.','b','Finish a to-do you placed');
+  cnt('s-p10',pl,10,'Clock Botherer, Junior Grade','Ten planned days. The badge is made of cardboard.','s','Plan 10 days');
+  cnt('s-w50',won,50,'Fifty Appointments With Destiny','Destiny was on time. So were you, mostly.','g','Finish 50 to-dos you placed');
+  cnt('s-p50',pl,50,'Warden of the Hours','Fifty planned days. Tuesdays now move aside for you.','g','Plan 50 days');
+  const b=blocks(today),n=b.filter(x=>S.todos[x.id].done).length;
+  return{xp:pl.length*20+won.length*15+up.length*30,bosses:b.length?[bossBox('The Minute Eater',0,n/b.length,plural(b.length-n,'placed to-do')+' left today','Beaten for today')]:[]}}},
+ goals:{name:'Goals',hi:['The boss floor','Move any goal forward to begin.'],rule:'Every 5% of a goal is 20 XP, and a beaten boss 200.',calc(add){
+  const w=weightGoal()?.id;let xp=0;
+  for(const g of list('goals'))if(g.id!==w&&g.target>0){const p=share(g),n=foe(g).name;xp+=Math.floor(p*20+1e-9)*20+(p>=1?200:0);
+   for(const[q,t,say,tier]of[[25,'First Blood: ','A quarter of the way. It thought you were bluffing.','b'],[50,'Halfway Through ','It has started offering you snacks to leave.','s'],[75,'Cornered: ','Three quarters down. It is writing its will, in very small handwriting.','s']])add('g'+q+'-'+g.id,p*100>=q?'done':'',t+n,g.title+'. '+say,tier,'Get "'+g.title+'" to '+q+'%',[Math.floor(p*100),q,'%']);
+   add('goal-'+g.id,p>=1?'done':'','Boss down: '+n,g.title+'. An entire year of plotting, and it paid off.','g','Finish "'+g.title+'"',[Math.floor(p*100),100,'%'])}
+  return{xp,bosses:[]}}},
+ reading:{name:'Reading',hi:['The endless library','Log some reading to begin. One page counts.'],rule:'A day with reading is 30 XP, a finished book 150, and a ticked challenge entry 40.',calc(add,cnt){
+  const rd=list('reads').filter(r=>S.books[r.book]&&r.date).sort(byDate),days=uniq(rd.map(r=>r.date)),fin=list('books').filter(b=>b.status==='done').map(b=>b.finished||'done').sort(),ci=list('citems').filter(c=>c.done&&S.challenges[c.challenge]);
+  cnt('r-d1',days,1,'Went In for One Chapter','You opened a book. The library locked the door behind you, politely.','b','Log a day of reading');
+  add('r-w3',threeIn(days),'Library Regular','Three reading days in one week. The ghosts have saved you a chair.','s','Read on 3 days in one week');
+  cnt('r-d30',days,30,'Ink in the Veins','Thirty days of reading. A doctor would be concerned. A librarian is thrilled.','s','Read on 30 days');
+  cnt('r-d100',days,100,'The Stacks Know Your Name','One hundred days. They say it at night, in unison.','g','Read on 100 days');
+  for(const[n,t,say,tier]of[[1,'The End, Apparently','One book finished. It is dead now. It lives in you.','b'],[5,'Five Down','Your shelf has begun to respect you.','s'],[12,'A Book a Month','Twelve books. The Overdue Librarian is sweating.','s'],[20,'Twenty Spines','They line the corridor like trophies. Which they are.','g'],[35,'Thirty-Five','The whole stack. The library is out of things to throw at you.','g']])cnt('r-b'+n,fin,n,t,say,tier,n===1?'Finish a book':'Finish '+n+' books');
+  let sum=0;const at={};for(const r of rd){sum+=+r.pages||0;for(const n of[1000,5000])if(sum>=n)at[n]??=r.date}
+  add('r-p1000',at[1000],'A Thousand Pages','Stacked up, they would trip a medium-sized troll.','s','Read 1,000 pages',[Math.min(sum,1000),1000]); add('r-p5000',at[5000],'Five Thousand Pages','The troll now walks around you.','g','Read 5,000 pages',[Math.min(sum,5000),5000]);
+  cnt('r-c1',ci.map(()=>'done'),1,'Checked Out','One challenge entry ticked. The rest saw it happen.','b','Tick an entry in a reading challenge');
+  for(const c of list('challenges')){const it=list('citems').filter(i=>i.challenge===c.id),n=it.filter(i=>i.done).length;if(it.length>1)add('r-ch-'+c.id,n===it.length?'done':'','Challenge Cleared: '+c.title,'Every last one. The club will speak of this.','g','Finish '+c.title,[n,it.length])}
+  const gs=uniq(list('books').filter(b=>b.status==='done').flatMap(genresOf).map(g=>g.toLowerCase())).length;add('r-g5',gs>=5?'done':'','Reads Anything','Books in five genres. Your taste cannot be predicted, and we have tried.','s','Finish books in 5 genres',[Math.min(gs,5),5]);
+  add('r-back',backAfter(days),'The Bookmark Held','A week away, and it was right where you left it.','s','Come back to a book after a week or more');
+  return{xp:days.length*30+fin.length*150+ci.length*40,bosses:[]}}},
+ finance:{name:'Finance',hi:['The vault','Log a payment, some savings or a paid bill to begin.'],rule:'A debt payment is 40 XP, savings put in 30, a no spend day 30, a paid bill 15, and a beaten debt 200. The size of the amount does not matter.',calc(add,cnt){
+  const mv=list('moves').filter(m=>m.way!=='out'&&m.date).map(m=>m.date).sort(),py=list('pays').filter(p=>S.debts[p.debt]&&p.date).map(p=>p.date).sort(),ns=list('habits').filter(h=>/no[ -]?spend/i.test(h.name)).map(h=>h.id),nsd=Object.keys(S.days).filter(d=>d<=today&&ns.some(i=>S.days[d].habits?.[i])).sort(),ds=list('debts'),bp=[];
+  for(const b of list('bills'))for(const d in b.paid||{})if(b.paid[d])bp.push(d<today?d:today); bp.sort();
+  cnt('f-p1',py,1,'A Dent','One payment in. The debt made a small, undignified noise.','b','Log a debt payment');
+  cnt('f-p12',py,12,'Twelve Dents','It is beginning to look like a colander.','s','Log 12 debt payments');
+  cnt('f-p40',py,40,'Relentless','Forty payments. They have put up a wanted poster. It is flattering.','g','Log 40 debt payments');
+  cnt('f-s1',mv,1,'Coin, Meet Jar','You saved some. The jar is unreasonably proud.','b','Put something into savings');
+  cnt('f-s12',mv,12,'Dragon Behavior','Twelve deposits. You may begin sleeping on it.','s','Put money into savings 12 times');
+  if(ns.length){cnt('f-n1',nsd,1,'Nothing, Please','A whole day without spending. The merchant wept into his wares.','b','Have a no spend day');cnt('f-n10',nsd,10,'The Merchant Has Concerns','Ten no spend days. He is asking your friends if you are well.','s','Have 10 no spend days');cnt('f-n50',nsd,50,'Immune to Sales','Fifty no spend days. Discount spells slide right off you.','g','Have 50 no spend days')}
+  cnt('f-b10',bp,10,'Ten Bills, Banished','They came by post. They left by force.','b','Tick 10 bills as paid');
+  let clear=''; for(let k='2027-01';k<=today.slice(0,7)&&!clear;k=addMonth(k,1)){const due=list('bills').flatMap(b=>dueIn(b,k).map(d=>[b,d]));if(due.length&&due.every(([b,d])=>b.paid?.[d])){const l=due.map(x=>x[1]).sort().at(-1);clear=l<today?l:today}}
+  add('f-m1',clear,'Month, Conquered','Every bill in one month, paid. You may put your feet up on the treasure chest.','g','Pay every bill in one month');
+  const T=ds.reduce((t,x)=>t+began(x),0),O=ds.reduce((t,x)=>t+owed(x),0),q=T?(1-O/T)*100:0;
+  if(T)for(const[n,t,say,tier]of[[10,'Chipping Away','A tenth of all debt, gone. Count Interest has loosened his collar.','b'],[25,'A Quarter Lighter','You can hear it getting nervous.','s'],[50,'Downhill From Here','Half of it gone. It is the small half now.','g'],[75,'The Last Quarter','It has started calling you "boss".','g']])add('f-q'+n,q>=n?'done':'',t,say,tier,'Pay off '+n+'% of all debt',[Math.floor(q),n,'%']);
+  ds.forEach((x,i)=>{if(began(x)>0)add('debt-'+x.id,owed(x)?'':list('pays').filter(p=>p.debt===x.id).sort(byDate).at(-1)?.date||'done','Boss down: '+VAULT[i%7],x.name+', paid off. Nobody is sending flowers.','g','Pay off '+x.name,[Math.floor((1-owed(x)/began(x))*100),100,'%'])});
+  return{xp:py.length*40+mv.length*30+nsd.length*30+bp.length*15+ds.filter(x=>began(x)>0&&!owed(x)).length*200,bosses:[]}}},
+ nutrition:{name:'Nutrition',hi:['The safe room','Nothing attacks you in here. Log anything to light the fire.'],rule:'Logging anything in a day is 10 XP, reaching a day\'s water or fruit and veggie amount 15, a week of fish 30, and a ticked meal 10, easy ones included. Five days\' worth wins the week, so days off are built in. If a shadow slips away on Sunday, nothing is lost.',calc(add,cnt){
+  const a={...AIM,...S.settings.food},past=Object.keys(S.days).filter(d=>d<=today).sort(),any=past.filter(d=>S.days[d].water>0||S.days[d].veg>0||S.days[d].fish>0),wa=past.filter(d=>S.days[d].water>=a.wgoal),ve=past.filter(d=>S.days[d].veg>=a.vgoal),wk={},ml=[],ez=[];
+  for(const d of any){const w=wk[wkOf(d)]??={w:0,v:0,f:0,d};w.w+=+S.days[d].water||0;w.v+=+S.days[d].veg||0;w.f+=+S.days[d].fish||0;if(w.f>=a.fgoal)w.fd??=d;if(w.w>=a.wgoal*5)w.wd??=d;if(w.v>=a.vgoal*5)w.vd??=d}
+  for(const d of Object.keys(S.mplan).filter(d=>d<=today).sort())for(const k of ROW){const m=S.mplan[d][k];if(m?.done){ml.push(d);if(m.effort==='none')ez.push(d)}}
+  const W=Object.values(wk),on=k=>W.map(w=>w[k]).filter(Boolean).sort();
+  cnt('n-1',any,1,'The Fire Is Lit','You logged something. Pull up a chair, it is warm here.','b','Log water, fruit and veggies, or fish');
+  cnt('n-w1',wa,1,'A Full Flask','A whole day of water. The plants in the corner are impressed.','b','Reach your water amount in a day');
+  cnt('n-v1',ve,1,'Something Green','A full day of fruit and veggies. The garden sends its regards.','b','Reach your fruit and veggie amount in a day');
+  cnt('n-f1',on('fd'),1,'The Tide Came In','A full week of fish servings. Well caught.','s','Reach your fish amount in a week');
+  cnt('n-m1',ml,1,'Fed','You had a meal you planned. That is the whole quest, and you did it.','b','Tick a planned meal');
+  cnt('n-e1',ez,1,'Easy Counts','A no-cooking meal is a real meal. Full marks.','s','Tick a meal that needs no cooking');
+  cnt('n-w10',wa,10,'Keeper of the Well','Ten full days of water. The well has started humming.','s','Reach your water amount on 10 days');
+  cnt('n-v10',ve,10,'Friend of the Garden','Ten full days of fruit and veggies. Something is blooming by the door.','s','Reach your fruit and veggie amount on 10 days');
+  cnt('n-m30',ml,30,'A Place at the Table','Thirty planned meals. This seat has your name on it now.','g','Tick 30 planned meals');
+  cnt('n-d50',any,50,'Hearth Keeper','Fifty days of looking after yourself. The fire has not gone out once.','g','Log something on 50 days');
+  add('n-back',backAfter(any),'Your Seat Was Saved','You were away for a while and came back. The kettle is on.','s','Come back after a week or more away');
+  const t=weekDays(today).reduce((s,d)=>{const x=S.days[d]||{};return[s[0]+(+x.water||0),s[1]+(+x.veg||0),s[2]+(+x.fish||0)]},[0,0,0]),b=(n,i,v,g,u)=>bossBox(n,i,v/g,+Math.max(0,g-v).toFixed(1)+' '+u+' to go this week','Gone for this week');
+  return{xp:any.length*10+(wa.length+ve.length)*15+on('fd').length*30+ml.length*10,bosses:[b('The Long Drought',3,t[0],a.wgoal*5,'oz'),b('The Gray Fog',0,t[1],a.vgoal*5,'servings'),b('The Low Tide',1,t[2],a.fgoal,'servings')]}}}
+};
+const didIds=()=>new Set(Object.values(S.days).flatMap(d=>Object.keys(d.did||{}).filter(k=>d.did[k])));
+function area(k){
+  const A=[],add=(id,d,t,say,tier,how,of)=>A.push({id,d:d||'',t,say,tier,how,of}),cnt=(id,a,n,t,say,tier,how)=>add(id,a[n-1],t,say,tier,how,n>1?[Math.min(a.length,n),n]:null),r=AREAS[k].calc(add,cnt);
+  return{...levelOf(r.xp),bosses:r.bosses,all:A,got:A.filter(a=>a.d).reverse().sort(byGot)};
+}
+/* every achievement in the dungeon, so a box can be opened on any page */
+const allGot=()=>[...crawl().got.map(a=>({...a,from:'Exercise'})),...Object.keys(AREAS).flatMap(k=>area(k).got.map(a=>({...a,from:AREAS[k].name})))];
+const boxRow=a=>`<div class="row lt">${boxPic(a.tier)}<div>${TIER[a.tier][0]}<small>${E(a.t)}${a.from?' · '+a.from:''}</small></div><button class="tiny" id="bx${a.from?'':'q'}-${E(a.id)}" data-loot="${E(a.id)}" aria-label="Open the ${TIER[a.tier][0].toLowerCase()} for ${E(a.t)}">Open</button></div>`;
+const xpBar=c=>`<div class="bar" role="progressbar" aria-label="XP to the next level" aria-valuemin="0" aria-valuemax="${c.need}" aria-valuenow="${c.into}"><i style="width:${c.into/c.need*100}%"></i></div>`;
+function drawQuest(k){
+  const e=$('q-'+k); if(!e)return; const q=AREAS[k],c=area(k),n=c.got[0],o=opened.has('q-'+k),shut=c.got.filter(a=>!S.loot[a.id]),left=c.all.filter(a=>!a.d),near=a=>a.of?a.of[0]/a.of[1]:.3,num=a=>a.of[0].toLocaleString('en-US')+(a.of[2]||'')+' of '+a.of[1].toLocaleString('en-US')+(a.of[2]||''),next=left.length&&left.reduce((a,b)=>near(b)>near(a)?b:a);
+  html(e,`<div><small>${n?(n.d==='done'?'Achievement':'Latest achievement, '+short(n.d)):q.name+' quests'}</small><h2>${E(n?n.t:q.hi[0])}</h2><p>${E(n?n.say:q.hi[1])}</p>${xpBar(c)}<p class="xp">Level ${c.level}, ${c.need-c.into} XP to the next.${next?' Next quest: '+E(next.how)+(next.of?` (${num(next)})`:'')+'.':''}</p></div><button class="${shut.length?'main':'quiet'}" id="o-q-${k}" data-toggle="q-${k}" aria-expanded="${o}">${o?'Hide quests':shut.length?plural(shut.length,'box').replace('boxs','boxes')+' to open':'See quests'}</button>`
+   +(c.bosses.length?`<div class="lairs full">${c.bosses.join('')}</div>`:'')
+   +(o?`<div class="full">${shut.length?`<p class="sub">Boxes to open</p>${shut.map(boxRow).join('')}`:''}${left.length?`<p class="sub">Quests</p>${left.map(a=>`<div class="row"><div style="flex:1">${E(a.t)}<small>${E(a.how)}</small></div>${a.of?`<span class="of">${num(a)}</span><div class="bar" aria-hidden="true"><i style="width:${near(a)*100}%"></i></div>`:''}</div>`).join('')}`:''}${c.got.length?`<p class="sub">${plural(c.got.length,'achievement')}</p>${c.got.map(a=>`<div class="row"><div style="flex:1"><b>${E(a.t)}</b><small>${E(a.say)}</small></div></div>`).join('')}`:''}<p class="xp">${q.rule} Boxes hold the prizes you list on the Exercise page.</p></div>`:''));
+}
+function drawCrawler(){
+  const a=[['exercise','Exercise',crawl()],...Object.keys(AREAS).map(k=>[k,AREAS[k].name,area(k)])],c=levelOf(a.reduce((t,x)=>t+x[2].xp,0));
+  html($('crawler'),`<div class="now2"><div><div class="big">Level ${c.level} <small>crawler</small></div><span>${c.xp.toLocaleString('en-US')} XP from all ${a.length} areas, ${c.need-c.into} to the next level</span></div></div>${xpBar(c)}<div class="skills">${a.map(([k,n,x])=>{const b=x.got.filter(g=>!S.loot[g.id]).length;return`<a href="#${k}"><span><b>${n}</b>Level ${x.level}</span>${xpBar(x)}<small>${plural(x.got.length,'achievement')}${b?', '+b+' to open':''}</small></a>`}).join('')}</div>`);
+}
+/* after any tap, say what it earned; exercise forms already do this themselves */
+const tally=()=>Object.fromEntries(Object.keys(AREAS).map(k=>{const c=area(k);return[k,[c.level,new Set(c.got.map(a=>a.id)),c.got]]}));
+function watchGains(){
+  if(!ready)return; const was=tally(),t0=tt; setTimeout(()=>{
+    const is=tally(),say=[]; for(const k in is){const n=is[k][2].find(a=>!was[k][1].has(a.id));if(n)say.push('New achievement: '+n.t+'.');else if(is[k][0]>was[k][0])say.push(AREAS[k].name+' level '+is[k][0]+'!')}
+    if(!say.length)return; const m=say.slice(0,2).join(' '); if(tt!==t0&&!$('toast').hidden)$('tmsg').textContent+=' '+m;else toast(m);
+  });
+}
+for(const ev of['click','change','submit'])document.addEventListener(ev,e=>{if(ev==='click'&&!e.target.closest?.('[data-finish],[data-step],[data-track],#plan,#undo'))return;if(e.target.closest?.('#undo'))return;watchGains()},true);
+
 /* one line per measure, visits evenly spaced so consecutive visits sit side by side */
 function plot(p,v){
   const k=p.dataset.k,s=p.querySelector('svg'),w=s.clientWidth,h=150; if(!w)return; p._v=v;
@@ -683,9 +855,9 @@ function drawRead(){
   const bk=list('books'),rd=list('reads').sort(byDate),yr=rd.filter(x=>inYear(x.date)),sum=k=>yr.reduce((t,x)=>t+(+x[k]||0),0);
   const fin=bk.filter(b=>b.status==='done'&&inYear(b.finished));
   html($('stats'),[[fin.length,fin.length===1?'book finished':'books finished'],[sum('pages').toLocaleString('en-US'),'pages read'],[spent(sum('minutes')),'spent reading'],[new Set(yr.map(x=>x.date)).size,'days with reading']].map(([n,l])=>`<div><b>${n}</b>${l}</div>`).join('')+(today<'2027'?'<p style="grid-column:1/-1">These count from January 1, 2027. Anything you log before then is kept with its book.</p>':''));
-  const one=b=>{const r=rd.filter(x=>x.book===b.id),o=opened.has(b.id),pg=r.reduce((t,x)=>t+(+x.pages||0),0),mi=r.reduce((t,x)=>t+(+x.minutes||0),0);
+  const reading=bk.filter(b=>(b.status||'now')==='now'),one=b=>{const r=rd.filter(x=>x.book===b.id),o=opened.has(b.id),pg=r.reduce((t,x)=>t+(+x.pages||0),0),mi=r.reduce((t,x)=>t+(+x.minutes||0),0);
     const meta=[b.author,genresOf(b).join(', ')].filter(Boolean).join(' · '),prog=[pg&&plural(pg,'page')+(b.pages?' of '+b.pages:''),mi&&spent(mi),b.status==='done'&&b.finished&&'finished '+short(b.finished)].filter(Boolean).join(' · ');
-    return`<div class="book"><div><div><h3>${E(b.title)}</h3>${meta?`<p>${E(meta)}</p>`:''}${prog?`<p>${E(prog)}</p>`:''}</div>${pen('book',b.id,b.title)}</div><div class="btns">${b.status!=='done'?`<button class="quiet" id="rl-${E(b.id)}" data-form="read" data-parent="${E(b.id)}">Log reading</button><button class="quiet" id="rf-${E(b.id)}" data-finish="${E(b.id)}">Finished it</button>`:''}${r.length?`<button class="quiet" id="o-${E(b.id)}" data-toggle="${E(b.id)}" aria-expanded="${o}">${plural(new Set(r.map(x=>x.date)).size,'day')}</button>`:''}</div>${o&&r.length?`<div class="log">${[...r].reverse().map(t=>`<button id="l-${E(t.id)}" data-form="read" data-id="${E(t.id)}"><b>${short(t.date)}</b><span>${[t.pages&&plural(t.pages,'page'),t.minutes&&spent(t.minutes)].filter(Boolean).join(' · ')||'Read'}</span></button>`).join('')}</div>`:''}</div>`};
+    return`<div class="book">${b.status!=='done'&&b.status!=='want'?bookBoss(b,pg,reading.findIndex(x=>x.id===b.id)):''}<div><div><h3>${E(b.title)}</h3>${meta?`<p>${E(meta)}</p>`:''}${prog?`<p>${E(prog)}</p>`:''}</div>${pen('book',b.id,b.title)}</div><div class="btns">${b.status!=='done'?`<button class="quiet" id="rl-${E(b.id)}" data-form="read" data-parent="${E(b.id)}">Log reading</button><button class="quiet" id="rf-${E(b.id)}" data-finish="${E(b.id)}">Finished it</button>`:''}${r.length?`<button class="quiet" id="o-${E(b.id)}" data-toggle="${E(b.id)}" aria-expanded="${o}">${plural(new Set(r.map(x=>x.date)).size,'day')}</button>`:''}</div>${o&&r.length?`<div class="log">${[...r].reverse().map(t=>`<button id="l-${E(t.id)}" data-form="read" data-id="${E(t.id)}"><b>${short(t.date)}</b><span>${[t.pages&&plural(t.pages,'page'),t.minutes&&spent(t.minutes)].filter(Boolean).join(' · ')||'Read'}</span></button>`).join('')}</div>`:''}</div>`};
   const want=bk.filter(b=>b.status==='want'),wp=want.reduce((t,b)=>t+(+b.pages||0),0);
   $('tbrsum').textContent=want.length?plural(want.length,'book')+(wp?', '+plural(wp,'page'):''):'';
   html($('tbr'),want.map(b=>`<li class="row"><div>${E(b.title)}<small>${E([b.author,b.pages&&plural(+b.pages,'page'),genresOf(b).join(', ')].filter(Boolean).join(' · '))}</small>${b.club?`<small>For ${E(b.club)}</small>`:''}</div><button class="tiny" id="ts-${E(b.id)}" data-startbook="${E(b.id)}" aria-label="Start reading ${E(b.title)}">Start</button>${pen('book',b.id,b.title)}</li>`).join('')||'<li class="empty">Nothing waiting. Add a book you want to get to.</li>');
@@ -769,9 +941,9 @@ function drawFin(){
   const g=[...list('goals').filter(isMoney).map(x=>({...x,form:'goal'})),...list('pots').map(x=>({...x,unit:'$',form:'pot'}))], d=list('debts'), m=today.slice(0,7), sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
   const mon=sum(list('moves').filter(x=>x.date?.startsWith(m)&&(S.goals[x.pot]||S.pots[x.pot])),x=>(x.way==='out'?-1:1)*x.amount), pm=sum(list('pays').filter(x=>x.date?.startsWith(m)&&S.debts[x.debt]),x=>+x.amount), mn=MON[+m.slice(5)-1];
   html($('fstats'),[[usd(sum(g,x=>+x.value||0)),'saved'],[usd(sum(d,owed)),'still owed'],[usd(mon),'saved in '+mn],[usd(pm),'paid on debt in '+mn]].map(([n,l])=>`<div><b>${E(n)}</b>${l}</div>`).join(''));
-  const card=(x,o)=>`<article class="card goal"><header><h2>${E(o.name)}</h2>${pen(o.form,x.id,o.name)}</header><p>${o.text}</p><div class="bar" role="progressbar" aria-label="${E(o.name)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.floor(o.p*100)}"><i style="width:${o.p*100}%"></i></div>${o.est?`<p class="est">${E(o.est)}</p>`:''}<div class="btns"><button class="main" id="fl-${E(x.id)}" data-form="${o.log}" data-parent="${E(x.id)}">${o.say}</button>${o.log_.length?`<button class="quiet" id="o-${E(x.id)}" data-toggle="${E(x.id)}" aria-expanded="${opened.has(x.id)}">${o.log_.length===1?'1 entry':o.log_.length+' entries'}</button>`:''}</div>${opened.has(x.id)&&o.log_.length?`<div class="log">${o.log_.map(t=>`<button id="l-${E(t.id)}" data-form="${o.log}" data-id="${E(t.id)}"><span>${short(t.date)}</span><b>${t.way==='out'?'-':''}${usd(t.amount)}</b></button>`).join('')}</div>`:''}</article>`;
-  html($('pots'),g.map(x=>card(x,{name:x.title,form:x.form,text:`Saved<br><b>${usd(x.value)}</b> of ${usd(x.target)}`,p:share(x),log:'move',say:'Log savings',log_:list('moves').filter(t=>t.pot===x.id).sort(byDate).reverse()})).join('')||'<p class="note">Nothing here yet. Add what you are saving for.</p>');
-  html($('debts'),d.map(x=>card(x,{name:x.name,form:'debt',text:`Still owed<br><b>${usd(owed(x))}</b> of ${usd(began(x))}`,p:began(x)?1-owed(x)/began(x):1,est:payoff(x),log:'pay',say:'Log a payment',log_:list('pays').filter(t=>t.debt===x.id).sort(byDate).reverse()})).join('')||'<p class="note">No debts added. Add each card or loan with what you owe now, and the payoff date is worked out for you.</p>');
+  const card=(x,o)=>`<article class="card goal"><header><h2>${E(o.name)}</h2>${pen(o.form,x.id,o.name)}</header>${o.boss}<p>${o.text}</p><div class="bar" role="progressbar" aria-label="${E(o.name)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.floor(o.p*100)}"><i style="width:${o.p*100}%"></i></div>${o.est?`<p class="est">${E(o.est)}</p>`:''}<div class="btns"><button class="main" id="fl-${E(x.id)}" data-form="${o.log}" data-parent="${E(x.id)}">${o.say}</button>${o.log_.length?`<button class="quiet" id="o-${E(x.id)}" data-toggle="${E(x.id)}" aria-expanded="${opened.has(x.id)}">${o.log_.length===1?'1 entry':o.log_.length+' entries'}</button>`:''}</div>${opened.has(x.id)&&o.log_.length?`<div class="log">${o.log_.map(t=>`<button id="l-${E(t.id)}" data-form="${o.log}" data-id="${E(t.id)}"><span>${short(t.date)}</span><b>${t.way==='out'?'-':''}${usd(t.amount)}</b></button>`).join('')}</div>`:''}</article>`;
+  html($('pots'),g.map(x=>card(x,{name:x.title,form:x.form,boss:bossRow(x,share(x),usd(Math.max(0,x.target-x.value))+' of health left'),text:`Saved<br><b>${usd(x.value)}</b> of ${usd(x.target)}`,p:share(x),log:'move',say:'Log savings',log_:list('moves').filter(t=>t.pot===x.id).sort(byDate).reverse()})).join('')||'<p class="note">Nothing here yet. Add what you are saving for.</p>');
+  html($('debts'),d.map((x,i)=>card(x,{name:x.name,boss:debtBoss(x,i),form:'debt',text:`Still owed<br><b>${usd(owed(x))}</b> of ${usd(began(x))}`,p:began(x)?1-owed(x)/began(x):1,est:payoff(x),log:'pay',say:'Log a payment',log_:list('pays').filter(t=>t.debt===x.id).sort(byDate).reverse()})).join('')||'<p class="note">No debts added. Add each card or loan with what you owe now, and the payoff date is worked out for you.</p>');
 }
 
 /* a bill is stored once; the days it falls on are worked out for each month */
@@ -1042,6 +1214,8 @@ const F={
  machine:{t:['Add equipment','Edit equipment'],col:'machines',f:[['name','Equipment','text',0,()=>MACHINES]],gone:'Equipment and its visits deleted',kids:id=>kids('lifts','machine',id)},
  lift:{t:['Log a visit','Edit visit'],col:'lifts',key:'machine',f:[['date','Date','date'],['weight','Weight (lbs)','number'],['reps','Reps','number'],['sets','Sets (optional)','number',1]],gone:'Visit deleted'},
  weigh:{t:['Log a weigh-in','Edit weigh-in'],col:'weighs',f:[['date','Date','date'],['lbs','Weight (lbs)','number']],gone:'Weigh-in deleted'},
+ walk:{t:['Add miles','Edit miles'],col:'days',f:[['date','Date','date'],['miles','Miles walked that day','number']]},
+ milespaste:{t:['Paste my miles',''],col:'days',f:[['lines','Paste the list of days from Claude here','textarea']]},
  prize:{t:['Add a prize','Edit prize'],col:'prizes',f:[['title','Prize'],['tier','Found in','select',1]],gone:'Prize deleted'},
  book:{t:['Add a book','Edit book'],col:'books',f:[['title','Title'],['author','Author (optional)','text',1],['genre','Genre (commas between several)','text',1,()=>GENRES],['pages','Pages in the book (optional)','number',1],['status','Status','select'],['finished','Finished on (if finished)','date',1],['club','Reading it for (optional)','text',1]],gone:'Book and its reading days deleted',kids:id=>kids('reads','book',id)},
  read:{t:['Log reading','Edit reading day'],col:'reads',f:[['book','Book','select'],['date','Date','date'],['pages','Pages read','number',1],['minutes','Minutes spent','number',1]],gone:'Reading day deleted'},
@@ -1072,7 +1246,7 @@ const F={
  me:{t:['','Name, word and colors'],col:'settings',f:[['name','My name','text',1],['word','My word for 2027','text',1],['c1','First color','color'],['c2','Second color','color']]}
 };
 const SEL={tier:[['','Any box'],['b','Bronze box (small treat)'],['s','Silver box (nice treat)'],['g','Gold box (big treat)']],where:[['fridge','Fridge'],['freezer','Freezer'],['pantry','Pantry']],slot:SLOTS,effort:EFFORT,which:[['bld','Breakfast, lunch and dinner'],['blds','All three and a snack'],['ld','Lunch and dinner'],['d','Just dinner']],energy:[['low','Low, keep it very easy'],['mid','Average'],['high','I feel like cooking']],every:EVERY,status:STAT,way:[['in','Put in'],['out','Took out']],pri:[['','Fit it in where there is room'],['must','Must do, place it first']]};
-const MIN={people:1,carb:0,carbs:0,balance:0,start:0,rate:0,gap:0,mins:5,len:5,amount:.01,best:0,result:0,weight:0,reps:0,pages:0,minutes:0,value:0};
+const MIN={miles:0,people:1,carb:0,carbs:0,balance:0,start:0,rate:0,gap:0,mins:5,len:5,amount:.01,best:0,result:0,weight:0,reps:0,pages:0,minutes:0,value:0};
 const field=(kind,v,[n,l,t='text',opt,sug],i)=>{
   const wide=(i===0&&F[kind].f.length>3)||['lines','about','how'].includes(n)?' style="grid-column:1/-1"':'',a=`id="f-${n}" ${opt?'':'required'}`;
   const opts=SEL[n]?SEL[n]:t==='select'?list('books').sort((x,y)=>(x.status==='done')-(y.status==='done')).map(b=>[b.id,b.title]):[];
@@ -1101,6 +1275,8 @@ $('form').addEventListener('submit',e=>{
   if(kind==='foodpaste'){$('dlg').close();const a=v.lines.split('\n').map(x=>x.replace(/^\s*(?:[-*•☐□]|\d{1,3}[.)])\s+/,'').trim().slice(0,120)).filter(Boolean);a.forEach((name,i)=>put('foods',uid()+p2(i),{name,where:v.where,qty:'',exp:'',order:Date.now()+i}));return toast(plural(a.length,'food')+' added.')}
   if(kind==='meal'){$('dlg').close();const[d,o]=(form_.id||form_.parent+'|').split('|'),old=o&&S.mplan[d]?.[o];if(o&&o!==v.slot)put('mplan',d,{[o]:null});return put('mplan',d,{[v.slot]:{...BLANK,...(old||{}),t:v.title,effort:v.effort,carbs:v.carbs,how:v.how}})}
   if(kind==='calpaste')return importCal(v.lines);
+  if(kind==='milespaste')return importMiles(v.lines);
+  if(kind==='walk'){$('dlg').close();const b=crawl(),o=S.days[v.date]?.miles??0;put('days',v.date,{miles:v.miles});return toast((v.miles?mi(v.miles)+' miles on '+short(v.date)+'. ':'Miles cleared. ')+gains(b),()=>put('days',v.date,{miles:o}))}
   if(kind==='slept'){$('dlg').close();put('sched',form.id,{up:v.up});return planDay(form.id,Math.max(mins(v.up),nowMin()),'Replanned from '+clock(Math.max(mins(v.up),nowMin()))+'. ')}
   if(kind==='slot'){$('dlg').close();return setBlocks(sday,blocks(sday).map(b=>b.id===form_.id?{...b,s:mins(v.time),m:v.mins}:b))}
   const isNew=!form.id; if(isNew&&k.key)v[k.key]=par;
@@ -1191,7 +1367,7 @@ document.addEventListener('pointermove',e=>{
   const x=e.clientX-p.getBoundingClientRect().left; let b=0; p._v.forEach((_,i)=>{if(Math.abs(p._x(i)-x)<Math.abs(p._x(b)-x))b=i});
   let t=p.querySelector('.tip'); if(!t){t=document.createElement('div');t.className='tip';p.append(t)} t.textContent=short(p._v[b].date)+': '+p._v[b][p.dataset.k]+(p.dataset.k==='reps'?' reps':' lbs');
 });
-document.addEventListener('change',e=>{const d=e.target.dataset;if(d.todo)put('todos',d.todo,{done:e.target.checked});if(d.citem)put('citems',d.citem,{done:e.target.checked});if(d.used)put('loot',d.used,{used:e.target.checked});if(d.shop)put('shop',d.shop,{done:e.target.checked});if(d.meal){const[a,k]=d.meal.split('|');put('mplan',a,{[k]:{done:e.target.checked}})}if(d.bill)put('bills',d.bill,{paid:{[d.on]:e.target.checked}});if(d.habit)put('days',view,{habits:{[d.habit]:e.target.checked}})});
+document.addEventListener('change',e=>{const d=e.target.dataset;if(d.todo){const on=e.target.checked,i=d.todo;put('todos',i,{done:on});if(on)put('days',today,{did:{[i]:true}});else for(const x in S.days)if(S.days[x].did?.[i])put('days',x,{did:{[i]:false}})}if(d.citem)put('citems',d.citem,{done:e.target.checked});if(d.used)put('loot',d.used,{used:e.target.checked});if(d.shop)put('shop',d.shop,{done:e.target.checked});if(d.meal){const[a,k]=d.meal.split('|');put('mplan',a,{[k]:{done:e.target.checked}})}if(d.bill)put('bills',d.bill,{paid:{[d.on]:e.target.checked}});if(d.habit)put('days',view,{habits:{[d.habit]:e.target.checked}})});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b)return; const d=b.dataset;
   if(b.closest('#dayd'))$('dayd').close();
@@ -1199,6 +1375,9 @@ document.addEventListener('click',e=>{
   else if(d.form)open(d.form,d.id,d.date&&{date:d.date},d.parent);
   else if(d.day)openDay(d.day);
   else if(d.kind)put('settings','calview',{off:{[d.kind]:!calOff(d.kind)}});
+  else if(d.walk)open('walk',null,{date:d.walk,miles:S.days[d.walk]?.miles});
+  else if(b.id==='pull')pullMiles(true);
+  else if(b.id==='copymiles')copyFrom($('milesask')).then(ok=>toast(ok?'Copied. Paste it into a chat with Claude.':NOCOPY));
   else if(d.goto){const[g,x]=d.goto.split('|');if(g==='schedule')sday=x;if(g==='nutrition')nday=x<today?today:x;location.hash=g}
   else if(d.toggle){opened.has(d.toggle)?opened.delete(d.toggle):opened.add(d.toggle);render()}
   else if(d.gone)remove('foods',d.gone,S.foods[d.gone].name+' removed');

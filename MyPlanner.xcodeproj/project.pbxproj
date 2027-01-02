@@ -76,6 +76,12 @@
 			path = App.entitlements;
 			sourceTree = "<group>";
 		};
+		A100000000000000000000FF = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.entitlements;
+			path = "App-iOS.entitlements";
+			sourceTree = "<group>";
+		};
 		A1000000000000000000000C = {
 			isa = PBXFileReference;
 			lastKnownFileType = text.plist.entitlements;
@@ -142,7 +148,7 @@
 /* Begin PBXGroup section */
 		A1000000000000000000000E = {
 			isa = PBXGroup;
-			children = (A10000000000000000000009, A1000000000000000000000B, A1000000000000000000000A, A1000000000000000000000C,);
+			children = (A10000000000000000000009, A1000000000000000000000B, A100000000000000000000FF, A1000000000000000000000A, A1000000000000000000000C,);
 			path = Config;
 			sourceTree = "<group>";
 		};
@@ -331,6 +337,8 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = Config/App.entitlements;
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphone*]" = "Config/App-iOS.entitlements";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Your daily walking distance moves you along the road to Mordor.";
 				"ENABLE_HARDENED_RUNTIME[sdk=macosx*]" = YES;
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = "Config/App-Info.plist";
@@ -355,6 +363,8 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = Config/App.entitlements;
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphone*]" = "Config/App-iOS.entitlements";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Your daily walking distance moves you along the road to Mordor.";
 				"ENABLE_HARDENED_RUNTIME[sdk=macosx*]" = YES;
 				ENABLE_PREVIEWS = YES;
 				INFOPLIST_FILE = "Config/App-Info.plist";

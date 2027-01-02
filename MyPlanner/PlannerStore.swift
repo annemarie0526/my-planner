@@ -24,14 +24,15 @@ final class PlannerStore {
 
     private struct Request: Decodable {
         var op: String
-        var collection, id, text: String?
+        var collection, id, text, from: String?
         var data: JSON?
         var replace: Bool?
     }
 
     private struct Reply: Encodable {
         var docs: PlannerDocs?
-        var cloud: Bool?
+        var cloud, health: Bool?
+        var miles: [String: Double]?
         var doc: JSON?
         var error: String?
     }
@@ -45,6 +46,9 @@ final class PlannerStore {
                 try await open()
                 reply.docs = docs
                 reply.cloud = await disk.isCloud
+                reply.health = Walking.isAvailable
+            case "miles":
+                reply.miles = try await Walking.miles(from: request.from ?? "")
             case "write":
                 guard let collection = request.collection, let id = request.id, let data = request.data else { throw CocoaError(.coderReadCorrupt) }
                 reply.doc = try await write(collection, id, data, replace: request.replace ?? false)
